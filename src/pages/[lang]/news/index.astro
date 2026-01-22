@@ -1,0 +1,68 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { useTranslations, languages } from '../../../i18n/utils';
+import { ArrowRight } from 'lucide-react';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map(lang => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const t = useTranslations(lang as any);
+
+const allNews = await getCollection('news', ({ data }) => data.lang === lang);
+const sortedNews = allNews.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString(lang === 'en' ? 'en-US' : 'km-KH', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+};
+---
+
+<Layout title={`${t('nav.news')} - GovTech`}>
+    <div class="bg-slate-900 py-12">
+        <div class="container mx-auto px-4">
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-4">{t('section.news')}</h1>
+            <p class="text-slate-400 max-w-2xl">{t('hero.subtitle')}</p>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {sortedNews.map(item => (
+                <article class="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col h-full border border-slate-100">
+                    {item.data.image && (
+                         <div class="h-48 bg-slate-200 w-full overflow-hidden">
+                            {/* In a real app, use <Image /> */}
+                            <img src={item.data.image} alt={item.data.title} class="w-full h-full object-cover" />
+                        </div>
+                    )}
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex items-center gap-2 text-xs text-slate-500 mb-3">
+                            <span>{formatDate(item.data.pubDate)}</span>
+                            {item.data.tags && (
+                                <>
+                                    <span>•</span>
+                                    <span class="text-primary-600 font-medium">{item.data.tags[0]}</span>
+                                </>
+                            )}
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 mb-3">
+                            <a href={`/${lang}/news/${item.slug}`} class="hover:text-primary-600 transition-colors">
+                                {item.data.title}
+                            </a>
+                        </h3>
+                        <p class="text-slate-600 text-sm mb-4 line-clamp-3 flex-grow">{item.data.description}</p>
+                        <a href={`/${lang}/news/${item.slug}`} class="text-primary-600 font-medium text-sm inline-flex items-center gap-1 hover:gap-2 transition-all">
+                            {t('common.readMore')} <ArrowRight size={14} />
+                        </a>
+                    </div>
+                </article>
+            ))}
+        </div>
+    </div>
+</Layout>

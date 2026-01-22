@@ -1,0 +1,164 @@
+---
+import { getLangFromUrl, useTranslations, languages } from '../i18n/utils';
+import { Menu, X, Globe } from 'lucide-react';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const navItems = [
+  { href: `/${lang}/`, label: t('nav.home') },
+  { href: `/${lang}/services`, label: t('nav.services') },
+  { href: `/${lang}/projects`, label: t('nav.projects') },
+  { href: `/${lang}/news`, label: t('nav.news') },
+  { href: `/${lang}/about`, label: t('nav.about') },
+  { href: `/${lang}/contact`, label: t('nav.contact') },
+];
+
+const currentPath = Astro.url.pathname;
+
+// Helper to switch language but keep current path
+function getLangUrl(targetLang: string) {
+    const segments = currentPath.split('/').filter(Boolean);
+    if (segments.length > 0 && Object.keys(languages).includes(segments[0])) {
+        segments[0] = targetLang;
+        return '/' + segments.join('/');
+    }
+    return `/${targetLang}/`;
+}
+
+function isActive(href: string) {
+    return currentPath === href || currentPath === href + '/' || (href !== `/${lang}/` && currentPath.startsWith(href));
+}
+---
+
+<header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-slate-100 transition-all duration-300" id="main-header">
+  <div class="container mx-auto px-4 h-20 flex items-center justify-between relative z-50">
+    <!-- Logo -->
+    <a href={`/${lang}/`} class="flex items-center gap-3 font-bold text-2xl text-primary-700 tracking-tight z-50">
+      <div class="w-10 h-10 bg-primary-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary-600/20">GT</div>
+      <span class="hidden sm:inline">GovTech<span class="text-slate-400">.kh</span></span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav class="hidden lg:flex items-center gap-1">
+      {navItems.map(item => (
+        <a 
+          href={item.href} 
+          class={`px-4 py-2 rounded-lg text-sm font-semibold transition-all ${isActive(item.href) ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:text-primary-600 hover:bg-slate-50'}`}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Right Side Actions -->
+    <div class="flex items-center gap-4 z-50">
+      <!-- Desktop Language Switcher -->
+      <div class="hidden lg:flex items-center bg-slate-100 rounded-lg p-1">
+        {Object.entries(languages).map(([l, label]) => (
+            <a 
+                href={getLangUrl(l)} 
+                class={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${l === lang ? 'bg-white text-primary-700 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+            >
+                {l === 'en' ? 'EN' : 'KH'}
+            </a>
+        ))}
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobile-menu-btn" class="lg:hidden p-2 text-slate-600 hover:text-primary-600 transition-colors relative group">
+        <div class="relative w-6 h-6">
+            <span class="absolute inset-0 transition-opacity duration-300 ease-in-out opacity-100 group-[.is-open]:opacity-0">
+                <Menu />
+            </span>
+            <span class="absolute inset-0 transition-opacity duration-300 ease-in-out opacity-0 group-[.is-open]:opacity-100 rotate-90 group-[.is-open]:rotate-0">
+                <X />
+            </span>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu Backdrop -->
+  <div id="mobile-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[60] opacity-0 pointer-events-none transition-opacity duration-300 lg:hidden"></div>
+
+  <!-- Mobile Menu Sidebar -->
+  <div id="mobile-menu" class="fixed top-0 right-0 h-screen w-[85%] max-w-[320px] bg-white z-[70] translate-x-full transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:hidden shadow-2xl flex flex-col">
+    <!-- Sidebar Header -->
+    <div class="h-20 min-h-[5rem] flex items-center justify-between px-6 border-b border-slate-100 bg-white">
+        <span class="font-bold text-xl text-slate-900">Menu</span>
+        <button id="close-menu-btn" class="p-2 -mr-2 text-slate-400 hover:text-slate-900 transition-colors bg-slate-50 rounded-full hover:bg-slate-100">
+            <X size={20} />
+        </button>
+    </div>
+
+    <!-- Menu Items -->
+    <nav class="flex flex-col p-4 gap-2 overflow-y-auto flex-grow bg-white">
+      {navItems.map((item, index) => (
+        <a 
+          href={item.href} 
+          class={`flex items-center justify-between p-4 rounded-xl text-base font-bold transition-all mobile-nav-item ${isActive(item.href) ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:bg-slate-50'}`}
+        >
+          {item.label}
+          {isActive(item.href) && <div class="w-1.5 h-1.5 rounded-full bg-primary-600"></div>}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Mobile Footer Actions -->
+    <div class="p-6 border-t border-slate-100 bg-slate-50 pb-safe">
+      <!-- Mobile Language Switcher -->
+      <div class="space-y-4">
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+            <Globe size={14} />
+            {lang === 'en' ? 'Language' : 'ភាសា'}
+        </p>
+        <div class="grid grid-cols-2 gap-3">
+            {Object.entries(languages).map(([l, label]) => (
+                <a 
+                    href={getLangUrl(l)} 
+                    class={`px-4 py-3 rounded-xl text-sm font-bold text-center transition-all border ${l === lang ? 'bg-white text-primary-700 border-slate-200 shadow-sm' : 'bg-transparent text-slate-500 border-transparent hover:bg-white hover:shadow-sm'}`}
+                >
+                    {label}
+                </a>
+            ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('mobile-menu-btn');
+  const closeBtn = document.getElementById('close-menu-btn');
+  const menu = document.getElementById('mobile-menu');
+  const backdrop = document.getElementById('mobile-backdrop');
+  const navItems = document.querySelectorAll('.mobile-nav-item');
+
+  let isOpen = false;
+
+  function toggleMenu() {
+    isOpen = !isOpen;
+    
+    if (isOpen) {
+        menu?.classList.remove('translate-x-full');
+        backdrop?.classList.remove('opacity-0', 'pointer-events-none');
+        document.body.style.overflow = 'hidden';
+    } else {
+        menu?.classList.add('translate-x-full');
+        backdrop?.classList.add('opacity-0', 'pointer-events-none');
+        document.body.style.overflow = '';
+    }
+  }
+
+  btn?.addEventListener('click', toggleMenu);
+  closeBtn?.addEventListener('click', toggleMenu);
+  backdrop?.addEventListener('click', toggleMenu);
+
+  navItems.forEach(item => {
+      item.addEventListener('click', () => {
+          isOpen = false;
+          toggleMenu();
+      });
+  });
+</script>

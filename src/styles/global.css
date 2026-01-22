@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --primary-font: 'Inter', sans-serif;
+    --khmer-font: 'Kantumruy Pro', 'Battambang', sans-serif;
+  }
+
+  html[lang="km"] {
+    font-family: var(--khmer-font);
+    line-height: 1.8; /* Increased line-height for Khmer scripts */
+  }
+
+  html[lang="km"] h1, 
+  html[lang="km"] h2, 
+  html[lang="km"] h3, 
+  html[lang="km"] h4 {
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  body {
+    @apply antialiased text-slate-900;
+  }
+}
+
+@layer components {
+  .container {
+    @apply max-w-7xl;
+  }
+}

@@ -1,0 +1,63 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<footer class="bg-slate-900 text-slate-400 py-16 mt-auto border-t border-slate-800">
+    <div class="container mx-auto px-4 grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+        <!-- Brand -->
+        <div class="col-span-1 md:col-span-2 space-y-6">
+            <div class="flex items-center gap-2 font-bold text-xl text-white">
+                <div class="w-8 h-8 bg-primary-600 rounded flex items-center justify-center text-white">GT</div>
+                <span>GovTech.kh</span>
+            </div>
+            <p class="text-sm leading-relaxed max-w-sm text-slate-400">
+                {t('hero.subtitle')}
+            </p>
+            <div class="flex gap-4">
+                {/* Social Placeholders */}
+                <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary-600 hover:text-white transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>
+                </a>
+                <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary-600 hover:text-white transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path></svg>
+                </a>
+                <a href="#" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center hover:bg-primary-600 hover:text-white transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+                </a>
+            </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+            <h4 class="text-white font-bold mb-6">{t('nav.services')}</h4>
+            <ul class="space-y-3 text-sm">
+                <li><a href={`/${lang}/services/business-registration`} class="hover:text-primary-400 transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 bg-primary-500 rounded-full"></span>Business Registration</a></li>
+                <li><a href={`/${lang}/services/passport`} class="hover:text-primary-400 transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 bg-primary-500 rounded-full"></span>Passport Services</a></li>
+                <li><a href={`/${lang}/services/tax-filing`} class="hover:text-primary-400 transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 bg-primary-500 rounded-full"></span>Tax Filing</a></li>
+                <li><a href={`/${lang}/services/vehicle-registration`} class="hover:text-primary-400 transition-colors flex items-center gap-2"><span class="w-1.5 h-1.5 bg-primary-500 rounded-full"></span>Vehicle Registration</a></li>
+            </ul>
+        </div>
+
+        <!-- Legal -->
+        <div>
+            <h4 class="text-white font-bold mb-6">Legal & Support</h4>
+            <ul class="space-y-3 text-sm">
+                <li><a href={`/${lang}/faq`} class="hover:text-primary-400 transition-colors">{t('section.faq')}</a></li>
+                <li><a href="#" class="hover:text-primary-400 transition-colors">{t('footer.privacy')}</a></li>
+                <li><a href="#" class="hover:text-primary-400 transition-colors">{t('footer.terms')}</a></li>
+                <li><a href={`/${lang}/contact`} class="hover:text-primary-400 transition-colors">{t('nav.contact')}</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="container mx-auto px-4 border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+        <div>{t('footer.copyright')}</div>
+        <div class="flex gap-4">
+            <span>v1.0.0</span>
+            <span class="w-px h-3 bg-slate-700"></span>
+            <span>GovTech Initiative</span>
+        </div>
+    </div>
+</footer>

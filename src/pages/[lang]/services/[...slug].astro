@@ -1,0 +1,255 @@
+---
+import { getCollection } from "astro:content";
+import Layout from "../../../layouts/Layout.astro";
+import { useTranslations } from "../../../i18n/utils";
+import {
+  ArrowLeft,
+  Clock,
+  DollarSign,
+  MapPin,
+  CheckCircle,
+  ExternalLink,
+  Building,
+  Car,
+  Book,
+  FileText,
+  UserCheck,
+  AlertCircle,
+  ShieldCheck,
+} from "lucide-react";
+
+export async function getStaticPaths() {
+  const services = await getCollection("services");
+  return services.map((service) => {
+    const [lang, ...slugParts] = service.slug.split("/");
+    return {
+      params: { lang, slug: slugParts.join("/") },
+      props: { service },
+    };
+  });
+}
+
+const { service } = Astro.props;
+const { Content } = await service.render();
+const { lang } = Astro.params;
+const t = useTranslations(lang as any);
+
+const IconMap = {
+  Building: Building,
+  Car: Car,
+  Book: Book,
+  FileText: FileText,
+  UserCheck: UserCheck,
+};
+const Icon = IconMap[service.data.icon as keyof typeof IconMap] || FileText;
+---
+
+<Layout title={service.data.title}>
+  <div class="bg-slate-50 min-h-screen pb-20">
+    <!-- Header -->
+    <div class="bg-slate-900 text-white pt-24 pb-32 relative overflow-hidden">
+      <div class="absolute top-0 right-0 p-12 opacity-5">
+        <Icon size={400} />
+      </div>
+      <div class="container mx-auto px-4 relative z-10">
+        <a
+          href={`/${lang}/services`}
+          class="inline-flex items-center gap-2 text-slate-400 hover:text-white mb-8 transition-colors text-sm font-medium"
+        >
+          <ArrowLeft size={16} />
+          {t("nav.services")}
+        </a>
+        <div class="flex flex-col md:flex-row gap-6 md:items-center">
+          <div
+            class="w-20 h-20 bg-primary-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-primary-900/50"
+          >
+            <Icon size={40} />
+          </div>
+          <div>
+            <div
+              class="text-primary-300 font-medium mb-2 uppercase tracking-wide text-sm"
+            >
+              {service.data.ministry}
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold leading-tight">
+              {service.data.title}
+            </h1>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container mx-auto px-4 -mt-20 relative z-20">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-8">
+          <!-- Overview Card -->
+          <div
+            class="bg-white rounded-xl shadow-sm border border-slate-100 p-8"
+          >
+            <h2 class="text-2xl font-bold text-slate-900 mb-6">
+              {lang === "en" ? "Overview" : "ទិដ្ឋភាពទូទៅ"}
+            </h2>
+            <div class="prose prose-slate max-w-none text-slate-600">
+              <Content />
+            </div>
+          </div>
+
+          <!-- Process Steps -->
+          {
+            service.data.process && (
+              <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-8">
+                <h2 class="text-2xl font-bold text-slate-900 mb-8">
+                  {lang === "en" ? "Application Process" : "ដំណើរការស្នើសុំ"}
+                </h2>
+                <div class="space-y-8 relative before:absolute before:inset-0 before:ml-6 before:h-full before:w-0.5 before:bg-slate-200">
+                  {service.data.process.map((step) => (
+                    <div class="relative flex gap-6">
+                      <div class="w-12 h-12 bg-white border-2 border-primary-500 rounded-full flex items-center justify-center text-primary-600 font-bold z-10 shadow-sm shrink-0">
+                        {step.step}
+                      </div>
+                      <div class="pt-2 pb-6">
+                        <h3 class="font-bold text-lg text-slate-900 mb-2">
+                          {step.title}
+                        </h3>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                          {step.description}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
+          }
+        </div>
+
+        <!-- Sidebar Info -->
+        <div class="space-y-6">
+          <!-- Key Details -->
+          <div
+            class="bg-white rounded-xl shadow-sm border border-slate-100 p-6"
+          >
+            <h3
+              class="font-bold text-slate-900 mb-6 pb-4 border-b border-slate-100"
+            >
+              {lang === "en" ? "Key Information" : "ព័ត៌មានសំខាន់ៗ"}
+            </h3>
+            <div class="space-y-5">
+              <div class="flex items-start gap-4">
+                <div class="text-slate-400 mt-1"><DollarSign size={20} /></div>
+                <div>
+                  <div class="text-xs text-slate-500 uppercase font-semibold">
+                    {lang === "en" ? "Cost" : "តម្លៃ"}
+                  </div>
+                  <div class="font-medium text-slate-900">
+                    {service.data.price || "N/A"}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <div class="text-slate-400 mt-1"><Clock size={20} /></div>
+                <div>
+                  <div class="text-xs text-slate-500 uppercase font-semibold">
+                    {lang === "en" ? "Duration" : "រយៈពេល"}
+                  </div>
+                  <div class="font-medium text-slate-900">
+                    {service.data.duration || "N/A"}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-start gap-4">
+                <div class="text-slate-400 mt-1"><MapPin size={20} /></div>
+                <div>
+                  <div class="text-xs text-slate-500 uppercase font-semibold">
+                    {lang === "en" ? "Location" : "ទីតាំង"}
+                  </div>
+                  <div class="font-medium text-slate-900">
+                    {service.data.location}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Virtualization: Progress Indicators -->
+            <div class="mt-8 pt-6 border-t border-slate-100 space-y-4">
+              <div>
+                <div class="flex justify-between text-xs font-semibold mb-2">
+                  <span class="text-slate-500 uppercase"
+                    >{
+                      lang === "en" ? "Preparation Level" : "កម្រិតត្រៀមខ្លួន"
+                    }</span
+                  >
+                  <span class="text-primary-600"
+                    >{lang === "en" ? "Medium" : "មធ្យម"}</span
+                  >
+                </div>
+                <div
+                  class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden"
+                >
+                  <div class="w-2/3 h-full bg-primary-500"></div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 text-xs text-slate-400">
+                <AlertCircle size={14} />
+                <span
+                  >{
+                    lang === "en"
+                      ? "Data updated for 2026"
+                      : "ទិន្នន័យបានធ្វើបច្ចុប្បន្នភាពសម្រាប់ឆ្នាំ២០២៦"
+                  }</span
+                >
+              </div>
+            </div>
+
+            {
+              service.data.link && (
+                <a
+                  href={service.data.link}
+                  target="_blank"
+                  class="block w-full mt-8 bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 px-4 rounded-lg text-center transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary-600/20"
+                >
+                  {lang === "en" ? "Apply Now" : "ស្នើសុំឥឡូវនេះ"}
+                  <ExternalLink size={18} />
+                </a>
+              )
+            }
+          </div>
+
+          <!-- Requirements -->
+          {
+            service.data.requirements && (
+              <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6">
+                <h3 class="font-bold text-slate-900 mb-6 pb-4 border-b border-slate-100">
+                  {lang === "en" ? "Requirements" : "តម្រូវការ"}
+                </h3>
+                <ul class="space-y-3 mb-6">
+                  {service.data.requirements.map((req) => (
+                    <li class="flex items-start gap-3 text-sm text-slate-600">
+                      <CheckCircle
+                        size={16}
+                        className="text-green-500 mt-0.5 shrink-0"
+                      />
+                      <span>{req}</span>
+                    </li>
+                  ))}
+                </ul>
+                <div class="bg-slate-50 rounded-lg p-4 flex items-center gap-3 border border-slate-200">
+                  <ShieldCheck
+                    size={20}
+                    className="text-primary-600 shrink-0"
+                  />
+                  <span class="text-xs text-slate-600 font-medium">
+                    {lang === "en"
+                      ? "Identity verified via National Digital ID"
+                      : "អត្តសញ្ញាណត្រូវបានផ្ទៀងផ្ទាត់តាមរយៈឌីជីថលជាតិ"}
+                  </span>
+                </div>
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>
